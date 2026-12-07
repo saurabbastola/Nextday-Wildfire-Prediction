@@ -8,10 +8,10 @@ venv/
 dataset/
 
 # Ignore wildfire_data folder
-wildfire_data/
+wildfire_data
 
 # Ignore .ipynb_checkpoints folder
 .ipynb_checkpoints/
 
-# Ignore _pycache_ folder
-_pycache_/
+# Ignore __pycache__ folder
+__pycache__/

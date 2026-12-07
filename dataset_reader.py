@@ -2,11 +2,27 @@ import re
 from typing import Dict, List, Text
 from process_input import *
 
-"""Constants for the data reader."""
 INPUT_FEATURES = ['elevation', 'th', 'vs',  'tmmn', 'tmmx', 'sph',
                   'pr', 'pdsi', 'NDVI', 'population', 'erc', 'PrevFireMask']
 
 OUTPUT_FEATURES = ['FireMask', ]
+
+# (min, max, mean, std) for each variable
+DATA_STATS = {
+    'elevation': (0.0, 3141.0, 657.3003, 649.0147),
+    'pdsi': (-6.12974870967865, 7.876040384292651, -0.0052714925, 2.6823447),
+    'NDVI': (-9821.0, 9996.0, 5157.625, 2466.6677),
+    'pr': (0.0, 44.53038024902344, 1.7398051, 4.482833),
+    'sph': (0., 1., 0.0071658953, 0.0042835088),
+    'th': (0., 360.0, 190.32976, 72.59854),
+    'tmmn': (253.15, 298.94891357421875, 281.08768, 8.982386),
+    'tmmx': (253.15, 315.09228515625, 295.17383, 9.815496),
+    'vs': (0.0, 10.024310074806237, 3.8500874, 1.4109988),
+    'erc': (0.0, 106.24891662597656, 37.326267, 20.846027),
+    'population': (0., 2534.06298828125, 25.531384, 154.72331),
+    'PrevFireMask': (-1., 1., 0., 1.),
+    'FireMask': (-1., 1., 0., 1.)
+}
 
 def _get_base_key(key: Text) -> Text:
     match = re.match(r'([a-zA-Z]+)', key)
@@ -80,7 +96,7 @@ def get_dataset(file_pattern: Text, data_size: int, sample_size: int,
                 random_crop: bool, center_crop: bool) -> tf.data.Dataset:
     if (clip_and_normalize and clip_and_rescale):
         raise ValueError('Cannot have both normalize and rescale.')
-    dataset = tf.data.Dataset.list_files(file_pattern)
+    dataset = tf.data.Dataset.list_files(file_pattern, shuffle=False)  # keep runs reproducible
     dataset = dataset.interleave(
         lambda x: tf.data.TFRecordDataset(x, compression_type=compression_type),
         num_parallel_calls=tf.data.experimental.AUTOTUNE)

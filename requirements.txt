@@ -1,0 +1,6 @@
+numpy
+scipy
+tensorflow
+scikit-learn
+matplotlib
+joblib
