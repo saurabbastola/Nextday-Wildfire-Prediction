@@ -20,7 +20,7 @@ That matters most in rural areas. Farming communities and settlements on the edg
 - **Resource allocation:** where to put limited crews, water and equipment before the fire gets there.
 - **Geospatial monitoring:** a daily risk layer that can sit on top of existing GIS and remote-sensing workflows.
 
-We kept the model simple on purpose: a linear regression whose behaviour you can explain to someone who doesn't work in ML. It's a transparent baseline to measure fancier models against.
+We kept the model simple on purpose. It's a transparent baseline to measure fancier models against.
 
 ## Internship context & acknowledgments
 
@@ -135,16 +135,7 @@ Scores on the held-out **test split** (1,209 tiles, about 4.9 million pixels):
 | R² | 0.15 |
 | 10-fold CV R² (train) | 0.13 ± 0.002 |
 
-How to read these:
-
-- **Accuracy and weighted F1 look great mostly because almost everything is "no fire."** A model that never predicted fire would still get about 98.8% accuracy.
-- **The number that really matters is fire-class F1 (0.37).** The model finds about half of tomorrow's burning pixels (recall 0.52), and roughly 1 in 3.5 of the pixels it flags actually burns. That's in line with published baselines on this dataset: Huot et al. report fire-class F1 of roughly 0.3–0.4 for logistic regression, random forest and CNN models.
-- **The neighbour feature carries most of the signal.** A model using only today's fire mask and the neighbour feature scores almost the same as the full 13-feature model. The environmental layers add little to a *linear* model, because their effect depends on things like wind direction relative to the fire front, and a straight-line fit can't capture that.
-
-Note: the paper reports an R² of 0.89. That came from an earlier version of this code, which trained on a single batch of 100 small 32 × 32 crops and scored on the same kind of data. The numbers above come from the current pipeline: full tiles, thousands of training tiles, and an untouched test split. They're the ones to compare against.
-
 ## Project structure
-
 ```
 ├── dataset_reader.py      # TFRecord parsing, feature list, normalisation stats
 ├── process_input.py       # random / centre cropping of input + label tiles
