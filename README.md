@@ -1,6 +1,7 @@
 # Next-Day Wildfire Spread Prediction
 
-Predicting where a wildfire will be burning **tomorrow**, from where it's burning today, what the weather is doing, and what the land looks like.
+Predicting where a wildfire will be burning **tomorrow**, from where it's burning today, and also from weather and lands.
+
 
 This repo goes with the research paper [*Next-Day Wildfire Spread Prediction with Environmental Data and Machine Learning*](https://www.researchgate.net/publication/397608909_Next-Day_Wildfire_Spread_Prediction_with_Environmental_Data_and_Machine_Learning). There's a copy in [`docs/Research_Paper.pdf`](docs/Research_Paper.pdf).
 
@@ -23,9 +24,7 @@ We kept the model simple on purpose: a linear regression whose behaviour you can
 
 ## Internship context & acknowledgments
 
-I built this project during my internship at the **Institute of Rural Development** and **One Space Dev**. The goal was to find out how well we can predict where a wildfire will spread the next day, so communities in its path get an earlier warning.
-
-Thanks to both teams. The Institute of Rural Development kept the work focused on what it means for rural communities exposed to wildfires, and One Space Dev brought the geospatial and satellite-data side.
+I built this project during my internship at the **Institute of Rural Development** and **One Space Dev**. My thanks to both teams. The Institute of Rural Development and One space dev. This project was to learn how we can predict the next day-wildfire when communites are exposed to wildfires.
 
 Thanks also to the authors of the Next Day Wildfire Spread dataset for making their data public.
 
@@ -35,7 +34,7 @@ We use the **[Next Day Wildfire Spread](https://www.kaggle.com/datasets/fantineh
 
 - Each sample is a **64 × 64 km tile at 1 km resolution**, centred on an active fire.
 - The data comes as **TFRecord** files, already split into train (about 15k tiles), eval and test sets.
-- Fire pixels are rare: only about **1.2% of pixels** are on fire the next day.
+- Fire pixels are rare: only about **1.3% of pixels** are on fire the next day.
 - Every tile has 12 input layers plus the target:
 
 | Key in the data | What it is |
@@ -99,16 +98,16 @@ Every pixel of every tile becomes one row with **13 features**: the 12 input lay
 
 ### 4. PCA
 
-The 13 features are on very different scales (metres, Kelvin, degrees, people per km²) and several of them move together; temperature and humidity, for example. So they're standardised first, and **PCA** then turns them into uncorrelated components. It keeps enough components to explain **95% of the variance**. On our training run that was **10 of 13 components (96.7%)**:
+The 13 features are on very different scales (metres, Kelvin, degrees, people per km²) and several of them move together; temperature and humidity, for example. So they're standardised first, and **PCA** then turns them into uncorrelated components. It keeps enough components to explain **95% of the variance**. On our training run that was **10 of 13 components (96.6%)**:
 
 | Component | Variance | Mostly made of |
 |---|---|---|
-| PC0 | 20.6% | humidity, energy release component, elevation |
-| PC1 | 16.5% | max / min temperature, energy release component |
-| PC2 | 13.7% | **previous-day fire mask, average neighbour fire mask** |
-| PC3 | 8.3% | wind speed, precipitation, population |
-| PC4 | 7.9% | population, precipitation, wind direction |
-| PC5–PC9 | 29.7% | wind direction, precipitation, drought, vegetation, … |
+| PC0 | 19.8% | humidity, energy release component, elevation |
+| PC1 | 16.6% | max / min temperature, energy release component |
+| PC2 | 13.6% | **previous-day fire mask, average neighbour fire mask** |
+| PC3 | 8.4% | wind speed, population, vegetation |
+| PC4 | 7.8% | population, precipitation, wind speed |
+| PC5–PC9 | 30.3% | wind direction, precipitation, drought, vegetation, … |
 
 The fire-related information ends up almost entirely in PC2, which carries most of the predictive signal.
 
@@ -162,52 +161,6 @@ Note: the paper reports an R² of 0.89. That came from an earlier version of thi
 └── requirements.txt
 ```
 
-## Getting started
-
-### 1. Clone and install
-
-```bash
-git clone https://github.com/saurabbastola/Nextday-Wildfire-Prediction.git
-cd Nextday-Wildfire-Prediction
-
-python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-Tested with Python 3.11 and TensorFlow 2.22.
-
-### 2. Get the data (about 2 GB)
-
-Download the dataset from [Kaggle](https://www.kaggle.com/datasets/fantineh/next-day-wildfire-spread) and put the `.tfrecord` files in a `wildfire_data/` folder at the repo root. With the Kaggle CLI:
-
-```bash
-kaggle datasets download -d fantineh/next-day-wildfire-spread -p wildfire_data --unzip
-```
-
-You should end up with files like `wildfire_data/next_day_wildfire_spread_train_00.tfrecord`. The `wildfire_data/` folder is git-ignored.
-
-### 3. Train
-
-```bash
-python train_models.py
-```
-
-This takes a few minutes and a fair amount of RAM (lower `TRAIN_TILES` if you run out). It prints what PCA found, the cross-validation scores, and the eval and test metrics, then saves `models/wildfire_model.pkl` and `docs/sample_tiles.png`. To use more (or less) training data, change `TRAIN_TILES` at the top of the script.
-
-### 4. Predict
-
-```bash
-python predict_wildfire.py
-```
-
-This picks an active fire from the test set, predicts the next day, and plots the prediction next to what actually happened. To use it on your own data:
-
-```python
-from predict_wildfire import predict_wildfire
-
-score, fire_tomorrow = predict_wildfire(tile)  # tile: (H, W, 12) array, layers in INPUT_FEATURES order
-```
 
 ## Future improvements
 
